@@ -44,7 +44,8 @@ h2{font-size:18px;margin:6px 0}
 .rep{display:inline-block;font-size:10px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:4px}
 .art.fmt{margin-left:16px;background:#f7f9fc;border-style:dashed}
 .fmtn{width:100%;font-size:14px;padding:6px;border:1px dashed #8a94a6;border-radius:6px;margin-bottom:3px}
-select.um{display:block;margin-top:4px;font-size:12px;padding:3px 4px;border:1px solid var(--linea);border-radius:6px;background:#fff}
+@media (max-width:560px){.art{flex-wrap:wrap;row-gap:4px}.art .d{flex:1 1 100%}.art .q.u{margin-left:auto}}
+select.um{width:62px;font-size:13px;font-weight:700;padding:8px 1px;border:1px solid var(--linea);border-radius:8px;background:#fff}
 .rifa{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:0 5px;margin-left:4px;background:#C00000;color:#fff}
 .rep.GASTRO{background:var(--gas-bg);border:1px solid var(--gas)}.rep.PANE{background:var(--pane-bg);border:1px solid var(--pane)}.rep.PLS{background:var(--pls-bg);border:1px solid var(--pls)}
 .art{border-left:6px solid var(--linea)}.art.GASTRO{border-left-color:var(--gas)}.art.PANE{border-left-color:var(--pane)}.art.PLS{border-left-color:var(--pls)}
@@ -96,7 +97,7 @@ textarea.note{width:100%;min-height:70px;font:inherit;font-size:15px;padding:9px
 <header><div class="logo"><b>Hol</b><i>dem</i></div><h1 id="tit">Ordini fornitori locali<small id="sub">Scegli il negozio</small></h1></header>
 <main id="m"><noscript>Per usare l'app apri il link nel browser del telefono (Chrome o Safari).</noscript></main>
 <div class="toast" id="toast" hidden></div>
-<footer>Creato dal Business Controller · dati del 30/11/2026 22:35 · versione 30/11 22:49</footer>
+<footer>Creato dal Business Controller · dati del 30/11/2026 22:35 · versione 30/11 22:52</footer>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -596,9 +597,10 @@ function fornitore(){
   if(reps.length>1){t+='<div class="filtri riga">'+['*'].concat(reps).map(function(r){return '<button data-r="'+r+'" aria-pressed="'+(S.rep===r)+'">'+(r==='*'?'Tutti':r)+'</button>'}).join('')+'</div>'}
   if(!tot){
     voci(f,v).forEach(function(x){var a=x.a,i=x.k; if(S.rep!=='*'&&a[4]!==S.rep) return;
-      var testa=x.sub?'<div class="d"><input class="fmtn" data-k="'+i+'|n" placeholder="Scrivi il formato" value="'+esc(x.nome)+'"><span>↳ '+esc(a[3])+'</span>'+umSel(i,v)+'</div>'
-        :'<div class="d"><b>'+esc(a[3])+'</b><span>'+esc(a[0])+(a[1]?' · forn. '+esc(a[1]):'')+(a[2]?' · '+(a[2].length>=8?'EAN ':'PLU ')+esc(a[2]):'')+'</span><span class="rep '+a[4]+'">'+a[4]+'</span>'+(a[5]?'<span class="rifa">RIFA</span>':'')+umSel(i,v)+'</div>';
+      var testa=x.sub?'<div class="d"><input class="fmtn" data-k="'+i+'|n" placeholder="Scrivi il formato" value="'+esc(x.nome)+'"><span>↳ '+esc(a[3])+'</span></div>'
+        :'<div class="d"><b>'+esc(a[3])+'</b><span>'+esc(a[0])+(a[1]?' · forn. '+esc(a[1]):'')+(a[2]?' · '+(a[2].length>=8?'EAN ':'PLU ')+esc(a[2]):'')+'</span><span class="rep '+a[4]+'">'+a[4]+'</span>'+(a[5]?'<span class="rifa">RIFA</span>':'')+'</div>';
       t+='<div class="art '+a[4]+(x.sub?' fmt':'')+'">'+testa
+       +'<div class="q u">U.M.'+umSel(i,v)+'</div>'
        +'<div class="q g">GIACENZA<input inputmode="decimal" placeholder=" " data-k="'+i+'|g" value="'+esc(v[i+'|g']||'')+'"></div>'
        +'<div class="q o">ORD<input inputmode="decimal" placeholder=" " data-k="'+i+'|o" value="'+esc(v[i+'|o']||'')+'"></div>'
        +'<div class="q r">RESO<input inputmode="decimal" placeholder=" " data-k="'+i+'|r" value="'+esc(v[i+'|r']||'')+'"></div></div>'});
