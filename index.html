@@ -51,6 +51,8 @@ select.um{width:62px;font-size:13px;font-weight:700;padding:8px 1px;border:1px s
 .art{border-left:6px solid var(--linea)}.art.GASTRO{border-left-color:var(--gas)}.art.PANE{border-left-color:var(--pane)}.art.PLS{border-left-color:var(--pls)}
 .q{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);gap:2px}
 .q input{width:52px;font-size:17px;padding:7px 4px;text-align:center;border:1px solid var(--linea);border-radius:8px}
+.q.r input{width:64px}
+select.umr{display:block;width:64px;margin-top:3px;font-size:12px;font-weight:700;padding:3px 1px;border:1px solid var(--linea);border-radius:6px;background:var(--reso)}
 .q.g input{background:#ededed}.q.o input{background:var(--ord)}.q.r input{background:var(--reso)}
 .q input:not(:placeholder-shown){font-weight:700;border-color:#b45309}
 .barra{position:sticky;bottom:0;background:var(--sfondo);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--linea)}
@@ -97,7 +99,7 @@ textarea.note{width:100%;min-height:70px;font:inherit;font-size:15px;padding:9px
 <header><div class="logo"><b>Hol</b><i>dem</i></div><h1 id="tit">Ordini fornitori locali<small id="sub">Scegli il negozio</small></h1></header>
 <main id="m"><noscript>Per usare l'app apri il link nel browser del telefono (Chrome o Safari).</noscript></main>
 <div class="toast" id="toast" hidden></div>
-<footer>Creato dal Business Controller · dati del 30/11/2026 22:35 · versione 30/11 22:52</footer>
+<footer>Creato dal Business Controller · dati del 30/11/2026 22:35 · versione 01/12 09:38</footer>
 <script>/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
@@ -516,6 +518,9 @@ function voci(f,v){var out=[];f.a.forEach(function(a,i){out.push({a:a,k:''+i,d:a
   for(var n=1;n<=Math.max(4,fm.length);n++){var kk=i+'|f'+n,nome=v[kk+'|n']||fm[n-1]||'';out.push({a:a,k:kk,d:a[3]+' · '+(nome||'formato '+n),nome:nome,sub:1})}});return out}
 function umSel(k,v){var u=v[k+'|u']||'PZ';return '<select class="um" data-k="'+k+'|u" aria-label="unità di misura">'+UM.map(function(x){return '<option'+(x===u?' selected':'')+'>'+x+'</option>'}).join('')+'</select>'}
 function qu(q,v,k){return q?q+' '+(v[k+'|u']||'PZ'):''}
+/* reso: solo PZ o KG, mai colli (Paola 01/12/2026); se non scelto segue la U.M. della riga quando e' KG */
+function urs(v,k){return v[k+'|ur']||(v[k+'|u']==='KG'?'KG':'PZ')}
+function qr(q,v,k){return q?q+' '+urs(v,k):''}
 var GG=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
 function $(i){return document.getElementById(i)}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -603,7 +608,8 @@ function fornitore(){
        +'<div class="q u">U.M.'+umSel(i,v)+'</div>'
        +'<div class="q g">GIACENZA<input inputmode="decimal" placeholder=" " data-k="'+i+'|g" value="'+esc(v[i+'|g']||'')+'"></div>'
        +'<div class="q o">ORD<input inputmode="decimal" placeholder=" " data-k="'+i+'|o" value="'+esc(v[i+'|o']||'')+'"></div>'
-       +'<div class="q r">RESO<input inputmode="decimal" placeholder=" " data-k="'+i+'|r" value="'+esc(v[i+'|r']||'')+'"></div></div>'});
+       +'<div class="q r">RESO<input inputmode="decimal" placeholder=" " data-k="'+i+'|r" value="'+esc(v[i+'|r']||'')+'">'
+       +'<select class="umr" data-k="'+i+'|ur" aria-label="unità del reso">'+['PZ','KG'].map(function(x){return '<option'+(x===urs(v,i)?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div></div>'});
   }else{
     var P=DATI.pdv, has=P.map(function(p){return p[S.sez==='PLS'?'fp':'f'].indexOf(S.forn)>=0});
     t+='<div class="wrap"><table><tr><th class="d" rowspan="2">ARTICOLO</th>'+P.map(function(p){return '<th colspan="2">'+esc(p.n.split(' ')[0].slice(0,8))+'</th>'}).join('')+'<th rowspan="2">TOT<br>ORD</th><th rowspan="2">TOT<br>RESO</th></tr><tr>'
@@ -620,7 +626,7 @@ function fornitore(){
   $('m').querySelectorAll('.filtri button').forEach(function(b){b.onclick=function(){S.rep=b.dataset.r;fornitore()}});
   $('m').querySelectorAll('[data-k]').forEach(function(inp){var fn=function(){var o=ld(k),x=inp.value.trim(),sel=inp.tagName==='SELECT';
     if(!sel&&!inp.classList.contains('fmtn'))x=x.replace('.',',');
-    if(x&&!(sel&&x==='PZ'))o[inp.dataset.k]=x;else delete o[inp.dataset.k];sv(k,o);if(tot)totali()};inp.oninput=fn;inp.onchange=fn});
+    if(x&&!(sel&&x==='PZ'&&!inp.classList.contains('umr')))o[inp.dataset.k]=x;else delete o[inp.dataset.k];sv(k,o);if(tot)totali()};inp.oninput=fn;inp.onchange=fn});
   if(tot) totali();
   $('foto').onclick=inviaFoto;
   $('salva').onclick=salvaOrdine;
@@ -630,7 +636,7 @@ function fornitore(){
 /* ---------- foto dell'ordine: tabella disegnata su canvas, condivisa come immagine ---------- */
 function righeFoto(){
   var f=DATI.forn[S.forn],v=ld(chiave()),out=[],cols=[];
-  if(S.pdv!=='T'){voci(f,v).forEach(function(x){var o=v[x.k+'|o']||'',r=v[x.k+'|r']||'';if(o||r)out.push({a:x.a,d:x.d,c:[[qu(o,v,x.k),qu(r,v,x.k)]]})});cols=['ORD/RESO']}
+  if(S.pdv!=='T'){voci(f,v).forEach(function(x){var o=v[x.k+'|o']||'',r=v[x.k+'|r']||'';if(o||r)out.push({a:x.a,d:x.d,c:[[qu(o,v,x.k),qr(r,v,x.k)]]})});cols=['ORD/RESO']}
   else{
     var usati=DATI.pdv.map(function(p,j){return f.a.some(function(a,i){return v[i+'|'+j+'|o']||v[i+'|'+j+'|r']})});
     DATI.pdv.forEach(function(p,j){if(usati[j])cols.push(p.n)});
@@ -754,7 +760,7 @@ function salvaOrdine(){
   pdvs.forEach(function(j){
     var righe=[];
     if(S.pdv!=='T') voci(f,v).forEach(function(x){var a=x.a,o=v[x.k+'|o'],r=v[x.k+'|r'];
-      if(o||r) righe.push({c:a[0],cf:a[1],plu:a[2],d:x.d,rep:a[4],rifa:a[5]?1:0,fmt:x.sub?(x.nome||'?'):'',u:v[x.k+'|u']||'PZ',g:v[x.k+'|g']||'',o:o||'',r:r||'',ret:''})});
+      if(o||r) righe.push({c:a[0],cf:a[1],plu:a[2],d:x.d,rep:a[4],rifa:a[5]?1:0,fmt:x.sub?(x.nome||'?'):'',u:v[x.k+'|u']||'PZ',ur:r?urs(v,x.k):'',g:v[x.k+'|g']||'',o:o||'',r:r||'',ret:''})});
     else f.a.forEach(function(a,i){var o=v[i+'|'+j+'|o'], r=v[i+'|'+j+'|r'];
       if(o||r) righe.push({c:a[0],cf:a[1],plu:a[2],d:a[3],rep:a[4],rifa:a[5]?1:0,g:'',o:o||'',r:r||'',ret:''})});
     if(!righe.length) return;
@@ -832,7 +838,7 @@ function dettaglio(id){
    +'<p class="sub">In <b>RETTIFICA</b> scrivi la differenza scaricata rispetto all\'ordine (es. -2 se mancano 2 pezzi, +1 se ne arriva uno in più).</p>';
   o.righe.forEach(function(x,i){
     t+='<div class="art '+x.rep+'"><div class="d"><b>'+esc(x.d)+'</b><span>'+esc(x.c)+(x.cf?' · forn. '+esc(x.cf):'')+(x.plu?' · '+(x.plu.length>=8?'EAN ':'PLU ')+esc(x.plu):'')+(x.u?' · <b>'+esc(x.u)+'</b>':'')+'</span><span class="rep '+x.rep+'">'+x.rep+'</span>'+(x.rifa?'<span class="rifa">RIFA</span>':'')+'</div>'
-     +(x.g?'<div class="q g">GIAC.<input value="'+esc(x.g)+'" disabled></div>':'')+'<div class="q o">ORD<input value="'+esc(x.o)+'" disabled></div><div class="q r">RESO<input value="'+esc(x.r)+'" disabled></div>'
+     +(x.g?'<div class="q g">GIAC.<input value="'+esc(x.g)+'" disabled></div>':'')+'<div class="q o">ORD<input value="'+esc(x.o)+'" disabled></div><div class="q r">RESO<input value="'+esc(x.r+(x.r&&x.ur?' '+x.ur:''))+'" disabled></div>'
      +'<div class="q t">RETTIFICA<input inputmode="text" placeholder=" " data-i="'+i+'" value="'+esc(x.ret||'')+'"'+(bloc?' disabled':'')+'></div></div>'});
   t+='<div class="conf"><label for="nota">Note / anomalie del fornitore</label><textarea class="note" id="nota" placeholder="Es. merce arrivata in ritardo, prodotto danneggiato, bolla diversa dall\'ordine…"'+(bloc?' disabled':'')+'>'+esc(o.note||'')+'</textarea></div>';
   if(!bloc){
@@ -869,7 +875,7 @@ function pdfScarichi(da,al){
   doc.autoTable({startY:28,head:[['N. DOCUMENTO','FORNITORE','DATA','CONTROLLATO DA','NEGOZIO','RETT.','NOTE']],
     body:l.map(function(o){return [o.doc,o.fn,it(o.data),o.ctrl,o.pdv,String(o.righe.filter(function(x){return x.ret}).length||''),o.note||'']}),
     styles:{fontSize:8,cellPadding:1.8},headStyles:{fillColor:[29,53,87]},columnStyles:{0:{fontStyle:'bold'},5:{halign:'center'},6:{cellWidth:50,textColor:[138,59,18]}},margin:{left:10,right:10}});
-  var rett=[]; l.forEach(function(o){o.righe.forEach(function(x){if(x.ret) rett.push([o.doc,o.fn,x.cf||x.c,x.d,x.o+(x.o&&x.u?' '+x.u:''),x.r+(x.r&&x.u?' '+x.u:''),x.ret])})});
+  var rett=[]; l.forEach(function(o){o.righe.forEach(function(x){if(x.ret) rett.push([o.doc,o.fn,x.cf||x.c,x.d,x.o+(x.o&&x.u?' '+x.u:''),x.r+(x.r&&(x.ur||x.u)?' '+(x.ur||x.u):''),x.ret])})});
   if(rett.length){var y=doc.lastAutoTable.finalY+10; doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('Dettaglio rettifiche',14,y);
     doc.autoTable({startY:y+3,head:[['N. DOC.','FORNITORE','COD. FORN.','ARTICOLO','ORD','RESO','RETTIFICA']],body:rett,
       styles:{fontSize:8,cellPadding:1.6},headStyles:{fillColor:[138,59,18]},columnStyles:{4:{halign:'center'},5:{halign:'center'},6:{halign:'center',fontStyle:'bold'}},margin:{left:12,right:12}})}
@@ -885,7 +891,7 @@ function totali(){var f=DATI.forn[S.forn],v=ld(chiave());f.a.forEach(function(a,
 function riga(a,q,d){return q+' x '+(d||a[3])+' (cod. '+(a[1]||a[0])+(a[2]?(a[2].length>=8?' EAN ':' PLU ')+a[2]:'')+')'}
 function testo(){
   var f=DATI.forn[S.forn],v=ld(chiave()),o=[],r=[];
-  if(S.pdv!=='T'){voci(f,v).forEach(function(x){if(v[x.k+'|o'])o.push(riga(x.a,qu(v[x.k+'|o'],v,x.k),x.d));if(v[x.k+'|r'])r.push(riga(x.a,qu(v[x.k+'|r'],v,x.k),x.d))})}
+  if(S.pdv!=='T'){voci(f,v).forEach(function(x){if(v[x.k+'|o'])o.push(riga(x.a,qu(v[x.k+'|o'],v,x.k),x.d));if(v[x.k+'|r'])r.push(riga(x.a,qr(v[x.k+'|r'],v,x.k),x.d))})}
   else{DATI.pdv.forEach(function(p,j){var oo=[],rr=[];f.a.forEach(function(a,i){if(v[i+'|'+j+'|o'])oo.push(riga(a,v[i+'|'+j+'|o']));if(v[i+'|'+j+'|r'])rr.push(riga(a,v[i+'|'+j+'|r']))});
     if(oo.length)o.push('_'+p.n+'_\n'+oo.join('\n'));if(rr.length)r.push('_'+p.n+'_\n'+rr.join('\n'))})}
   if(!o.length&&!r.length) return null;
